@@ -1,6 +1,6 @@
 {
   "name": "Sunki Manufacturing",
-  "short_name": "Sunki",
+  "short_name": "Sunki.mfg",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
