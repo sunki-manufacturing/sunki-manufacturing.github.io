@@ -28,9 +28,35 @@
   allow="clipboard-write; fullscreen"
   allowfullscreen></iframe>
 <script>
+  /* Sunki index REV4: service worker + tombol "Install Aplikasi" di gerbang (lewat pesan ke aplikasi di dalam bingkai). */
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
+  var tawaran = null, penanya = [];
+  function sudahTerpasang() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  }
+  function kabari() {
+    var ok = !!tawaran && !sudahTerpasang();
+    penanya.forEach(function (w) { try { w.postMessage({ sunki: "installable", ok: ok }, "*"); } catch (e) {} });
+  }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); tawaran = e; kabari(); });
+  window.addEventListener("appinstalled", function () { tawaran = null; kabari(); });
+  window.addEventListener("message", function (e) {
+    var host = "";
+    try { host = new URL(e.origin).hostname; } catch (x) { return; }
+    if (!/(^|\.)googleusercontent\.com$/.test(host)) return;
+    var d = e.data || {};
+    if (d.sunki === "cekInstall") {
+      if (penanya.indexOf(e.source) < 0) penanya.push(e.source);
+      kabari();
+    } else if (d.sunki === "install" && tawaran) {
+      var t = tawaran; tawaran = null;
+      t.prompt();
+      t.userChoice.then(function () { kabari(); }, function () { kabari(); });
+      kabari();
+    }
+  });
 </script>
 </body>
 </html>
